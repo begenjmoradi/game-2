@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang='fa' dir='rtl'><head><meta charset='UTF-8'><title>بازی توان</title>
+<style>
+body{font-family:tahoma;background:#e3f2fd;text-align:center}.wrap{display:flex;justify-content:center;gap:40px}
+.card,.slot{padding:12px;margin:8px;border:2px solid #1976d2;border-radius:8px;background:#fff;font-size:24px}
+.slot{border-style:dashed;min-width:120px}.ok{background:#c8e6c9}.bad{background:#ffcdd2}
+</style></head><body><h2>بازی جورچین توان‌ها</h2>
+<div>زمان: <span id=t>30</span> | امتیاز <span id=s>0</span>/5</div>
+<div class=wrap><div id=l></div><div id=r></div></div><p id=m></p><button onclick='start()'>بازی جدید</button>
+<script>
+let qs=[],drag=null,sc=0,time=30,intv;
+function sh(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
+function make(){qs=[];while(qs.length<5){let b=2+Math.floor(Math.random()*8),e=Math.floor(Math.random()*5),v=b**e;
+if(!qs.some(x=>x.v==v))qs.push({id:qs.length,t:b+"<sup>"+e+"</sup>",v});}}
+function start(){clearInterval(intv);sc=0;time=30;s.textContent=0;t.textContent=30;m.textContent="";
+make();l.innerHTML="";r.innerHTML="";
+qs.forEach(q=>{let d=document.createElement("div");d.className="card";d.draggable=true;d.dataset.id=q.id;d.innerHTML=q.t;
+d.ondragstart=ev=>{drag=d;ev.dataTransfer.setData("text",q.id)};l.appendChild(d);});
+let a=[...qs];sh(a);a.forEach(q=>{let x=document.createElement("div");x.className="slot";x.dataset.id=q.id;x.textContent=q.v;
+x.ondragover=e=>e.preventDefault();x.ondrop=e=>{e.preventDefault();if(!drag)return;
+if(drag.dataset.id==x.dataset.id){x.classList.add("ok");drag.remove();x.ondrop=null;sc++;s.textContent=sc;
+m.textContent="آفرین!";if(sc==5){clearInterval(intv);m.textContent="🎉 عالی! همه پاسخ‌ها درست بود.";}}
+else{drag.classList.add("bad");m.textContent="اشتباه! یک فرصت دیگر داری.";setTimeout(()=>drag.classList.remove("bad"),500);}
+drag=null;};r.appendChild(x);});
+intv=setInterval(()=>{time--;t.textContent=time;if(time<=0){clearInterval(intv);m.textContent="زمان تمام شد.";document.querySelectorAll('.card').forEach(c=>c.draggable=false)}},1000)}
+start();
+</script></body></html>
